@@ -92,15 +92,6 @@ Ces commandes principales vous permettrons de manipuler et tester votre state to
 Le **provider Scaleway** se configure comme ceci :
 
 ```hcl
-terraform {
-  required_providers {
-    scaleway = {
-      source = "scaleway/scaleway"
-      version = "2.47.0"
-    }
-  }
-}
-
 provider "scaleway" {}
 ```
 
@@ -118,15 +109,6 @@ echo "**/student.json" >> .gitignore
 
 Le **provider Google** se configure comme ceci :
 ```hcl
-terraform {
-  required_providers {
-    google = {
-      source = "hashicorp/google"
-      version = "6.12.0"
-    }
-  }
-}
-
 provider "google" {
   project = var.project_id
   region  = var.region
@@ -152,15 +134,6 @@ export AWS_REGION="eu-west-3"
 
 Le **provider AWS** se configure comme ceci :
 ```hcl
-terraform {
-  required_providers {
-    aws = {
-      source  = "hashicorp/aws"
-      version = "~> 5.0"
-    }
-  }
-}
-
 # Configure the AWS Provider
 provider "aws" {
   region = var.region
