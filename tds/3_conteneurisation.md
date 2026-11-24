@@ -202,7 +202,7 @@ Réalisez le **TP Hello World de RabbitMQ !**, vous y créerez un créateur et u
 
 ##### Liens utiles
 
-* [Docker](https://docs.docker.com/get-started/docker_cheatsheet.pdf)
+* [Docker](https://docs.docker.com/)
 * [Dockerfile](https://kapeli.com/cheat_sheets/Dockerfile.docset/Contents/Resources/Documents/index)
 * [NGINX](https://nginx.org/en/docs/)
 * [RabbitMQ](https://www.rabbitmq.com/docs)
