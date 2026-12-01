@@ -1,9 +1,6 @@
-> [!warning]
-> Outdated
-
 [![uB](https://upload.wikimedia.org/wikipedia/fr/c/cc/Logo_EPE_Universit%C3%A9_Bourgogne_Europe.svg)](https://u-bourgogne.fr/) | Polytech Dijon - 4A - FISA <br/> Cloud computing <br/><br/> **[ EXAMEN PRATIQUE ]** | [![ESIREM](https://polytech.ube.fr/wp-content/uploads/2023/02/Logo_Reseau_Polytech.svg_-300x191.png)](https://esirem.u-bourgogne.fr/)
 :--- | :---: | ---:
-|| À rendre au plus tard le `30 Janvier 2026 à 23h59` ||
+|| À rendre au plus tard le `30 Janvier 2027 à 23h59` ||
 
 Sommaire
 ---
@@ -29,19 +26,88 @@ Au cours de ce projet nous allons réaliser les différentes composantes microse
 
 ### Faire place net
 
-Utilisez le dépôt de TD. ( vous pouvez le renommer si besoin )
-Déplacez votre travail de TD ( fichiers, dossiers et README.md ) dans un dossier du même nom à la racine du dépôt.
+Vous allez utiliser le dépôt de TD. ( vous pouvez le renommer si besoin )
+1. Déplacez votre travail de TD ( fichiers, dossiers et README.md ) dans un dossier du même nom à la racine du dépôt.
+2. Créez un nouveau README.md à la racine du projet qui servira de rapport pour le projet.
+    > Vous viendrez l’agrémenter avec le déroulé du projet, les technologies utilisées, des partis pris, difficultés rencontrées & spécificités de votre réseau social.
 
-Créez un nouveau README.md à la racine du projet qui servira de rapport pour le projet avec pour l’instant membres du groupe.
+3. Vous organiserez votre dépôt GitHub avec trois dossiers à la racine du projet à côté du README principal:
+    * un pour les fondations Terraform de l'infrastructure physique de l'application (`foundation`).
+    * un pour l'environment `kubernetes` qui va déployé votre application.
+    * un pour l'`application` content des dossiers le `frontend` & `backend`.
 
-Vous viendrez l’agrémenter avec le déroulé du projet, les technologies utilisées, des badges, des badges de résultats de l'exécution des CIs et la procédure pour exécuter les composantes du projet.
 
-Vous organiserez votre dépôt GitHub avec deux dossiers à la racine du projet à côté du README principal:
+## C'est parti ! 🚀 À partir d'ici, chaque section peut être réalisée indépendement.
 
-* un pour le `frontend` pour le code de l'interface utilisateur.
-* un pour le `backend`, pour le code de votre API.
+---
+## Fondation
 
-Chacun d’eux contenant un **README** spécifique et un **Dockerfile** permettant de lancer les programmes dans des conteneurs.
+[![terraform](https://img.shields.io/badge/terraform-%235835CC.svg?style=for-the-badge&logo=terraform&logoColor=white)](https://developer.hashicorp.com/terraform/docs)
+[![scaleway](https://img.shields.io/badge/scaleway-663399?style=for-the-badge&logo=scaleway&logoColor=white)](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs)
+
+Qui dit "projet" dit aussi "contraintes supplémentaires" ! Nous voulons une calculatrice qui soit hébergée en France **et** par un fournisseur français. 🐓
+
+```hcl
+terraform {
+  required_providers {
+    scaleway = {
+      source = "scaleway/scaleway"
+    }
+  }
+  required_version = ">= 0.13"
+}
+```
+
+En utilisant le provider Terraform de [Scaleway](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs), fournisseur de Cloud français, décrivez l'infrastructure as code:
+
+* Un **registre** de conteneur.
+* Un cluster **Kubernetes**.
+* Une base de données de `development` et de `production`.
+* Une **entrée DNS** pour `<nom-de-votre-application>.polytech-dijon.kiowy.net` pour résoudre l'IP d'un des **LoadBalancers**.
+* Une **entrée DNS** pour `<nom-de-votre-application>-dev.polytech-dijon.kiowy.net` pour résoudre l'IP d'une des **LoadBalancers**.
+* Un **LoadBalancer** de `development` et un **LoadBalancer** de `production`.
+
+> Stocker les fichiers dans le dossier `foundation`
+
+```mermaid
+graph LR
+  subgraph k8s ["Cluster Kubernetes"]
+    direction TB
+    node1
+    node2
+    node3
+  end
+  lbA["LoadBalancer
+        (production)"] --> k8s
+  lbB["LoadBalancer
+        (development)"]  --> k8s
+  dns1(["DNS
+        calculatrice-dev.polytech-dijon.kiowy.net"]) --> lbB
+  dns2(["DNS
+        calculatrice.polytech-dijon.kiowy.net"]) --> lbA
+  k8s --> db["Base de données
+              (production)"]
+  k8s --> reg[registre de conteneur]
+  k8s --> db2["Base de données
+              (develop)"]
+```
+
+**Vous devez utiliser des variables** pour nommer les ressources dédiées à un environment selon les environments (*ex: for_each*).
+
+Cette section est terminée si les commandes `terraform fmt`, `terraform validate` et `terraform plan` s'exécutent sans erreur dans le dossier `foundation`.
+
+> [!tip]
+> L'API Terraform de Scaleway ne nécéssite pas d'authentification pour réaliser les commandes `terraform fmt`, `terraform validate` et `terraform plan`. Vous pouvez donc réaliser des commandes sans être connecté. **Vous n'avez pas besoin de vous créer un compte chez Scaleway pour réaliser cette section.**
+
+> [!important]
+> Les fichiers ne contiendrons qu'une instance de chaque type de ressource
+> (une pour le registre, une pour le cluster, une pour **les** bases de données, une pour **les** entrées DNS et une pour **les** LoadBalancers).
+> 
+> Le résultat du `terraform plan` est à ajouter au README.md de ce même dossier.
+
+
+> [!note]
+> [Documentation Terraform](https://developer.hashicorp.com/terraform/docs) **-** [Documentation Scaleway Terraform](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs) **-** [Documentation Scaleway](https://www.scaleway.com/en/docs/)
 
 ---
 
@@ -125,7 +191,7 @@ Il ne manque plus que l’interface utilisateur !
 
 Avec la technologie de votre choix ( `HTML/CSS/JS`, `Node`, `VueJS`, `React`… ) réalisé un `frontend` pour communiquer avec votre API. Via boutons et formulaires, il permettra d’appeler les différentes routes de votre API et de mettre en forme leurs retours.
 
-Laissez libre court à vos envies et votre imagination pour designer votre Twitter, la forme importe peu mais elle devrait **couvrir toutes fonctionnalités de l’API** décrite dans la section [API 🚀](#api-🚀)
+Laissez libre court à vos envies et votre imagination pour designer votre réseau social, la forme importe peu mais elle devrait **couvrir toutes fonctionnalités de l’API** décrite dans la section [API 🚀](#api-🚀)
 
 ℹ️ N’oubliez pas le **Dockerfile** pour permettre le lancement du frontend dans un conteneur.
 
@@ -148,7 +214,7 @@ Laissez libre court à vos envies et votre imagination pour designer votre Twitt
 
 [![k8s](https://img.shields.io/badge/kubernetes-326CE5.svg?style=for-the-badge&logo=kubernetes&logoColor=white)](https://kubernetes.io/docs/home/)
 
-Utilisez Kubernetes pour déployer votre application au sein d'un namespace `nombinome1-nombinome2`.
+Utilisez Kubernetes pour déployer votre application au sein d'un namespace à votre nom.
 
 1. Pour chaque *microservice*, déclarez un [ReplicaSet](https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/) et un [Service](https://kubernetes.io/fr/docs/concepts/services-networking/service/) pour exposer le conteneur de ce dernier.
 2. Passer en variable environnement les variables permettant la connexion entre les services qui doivent l'être.
@@ -160,19 +226,14 @@ Utilisez Kubernetes pour déployer votre application au sein d'un namespace `nom
         cpu: "4m"
         memory: "32Mi"
     ```
-4. Exposer le service frontend et le backend via une règle [Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/) pour le nom de domaine défini dans la section [Fondation](#fondation).
-
-> [!caution]
-> **Vous n'avez pas besion de déployer d'Ingress Controller !** Il est déjà présent au sein du cluster.
->
-> Créer uniquement un objet de `kind: Ingress` pour lequel l'attribut `ingressClassName` vaut `nginx`.
+4. Exposer le service frontend et le backend via une règle [HTTPRoute](https://kubernetes.io/fr/docs/concepts/services-networking/gateway/#api-kind-httproute) pour le nom de domaine défini dans la section [Fondation](#fondation).
 
 Une fois la configuration déployée, accéder à votre nom de domaine via un navigateur doit vous permettre d'utiliser twitter.
 
 ```mermaid
  graph LR
     subgraph "Kubernetes"
-    subgraph "Namespace du binôme"
+    subgraph "Votre Namespace"
     subgraph "front-replicaset"
       pod-front
     end
@@ -187,7 +248,7 @@ Une fois la configuration déployée, accéder à votre nom de domaine via un na
     svc-redis([svc-redis]) --> pod-redis
     pod-api -.-> svc-redis
     ing -->|"${VOTRE_URL}/api"| svc-api
-    ing(Ingress NGINX rules) -->|"${VOTRE_URL}/"| svc-front
+    ing(HTTPRoute) -->|"${VOTRE_URL}/"| svc-front
     svc-front([svc-front]) --> pod-front
     end
     end
@@ -195,14 +256,14 @@ Une fois la configuration déployée, accéder à votre nom de domaine via un na
 
 **Les liens en pointillés ne sont pas à décrire de façon explicite dans la configuration Kubernetes, mais seront à coder dans les applications.**
 
-Cette section est terminée si vous accédez à votre application en utilisant l'URL `twitter-<nombinome1>-<nombinome2>.polytech-dijon.kiowy.net` dans votre navigateur.
+Cette section est terminée si vous accédez à votre application en utilisant l'URL `<nom-de-votre-application>.polytech-dijon.kiowy.net` dans votre navigateur.
 
 > [!important]
-> Il n'y a pas de DNS configuré pour cet environment, utilisez votre DNS local pour que `twitter-<nombinome1>-<nombinome2>.polytech-dijon.kiowy.net` resolve `34.140.190.146`.
+> Il n'y a pas de DNS configuré pour cet environment, utilisez votre DNS local pour que `<nom-de-votre-application>.polytech-dijon.kiowy.net` resolve l'adresse IP obtenue par la commande `kubectl get gateway -A`.
 > `/etc/hosts` (linux) ou `C:/Windows/system32/drivers/etc/hosts` (windows)
 > ```
 > # ...
-> 34.140.190.146   twitter-<nombinome1>-<nombinome2>.polytech-dijon.kiowy.net
+> <IP-de-la-gateway>   <nom-de-votre-application>.polytech-dijon.kiowy.net
 > ```
 
 > [!NOTE]
@@ -220,7 +281,7 @@ Cette section est terminée si vous accédez à votre application en utilisant l
 
 ## Exigences pour le projet
 
-Ce projet à rendre au plus tard le `30 Janvier 2026 à 23h59`.
+Ce projet à rendre au plus tard le `30 Janvier 2027 à 23h59`.
 
 > [!WARNING]
 > À partir de cette date, aucune modification du dépôt ou de code ne sera prise en compte.
@@ -229,9 +290,29 @@ Ce projet à rendre au plus tard le `30 Janvier 2026 à 23h59`.
 
 Vous rendrez votre code via un dépôt GitHub, auquel vous m’aurez ajouté en tant que collaborateur.
 
-* L’historique des changements sur le dépôt devra montrer la collaboration entre les membres du groupe ( changement de sources différentes sur les fichiers projet ).
-* Le dépôt devra être documenté via au moins 1 README : informations sur le `frontend`, le `backend` et comment utiliser et déployer le projet.
-* Ce README contiendra les noms des **membres du groupe**, le **déroulé du projet**, les **technologies utilisées**, des **badges**, des badges de **résultats de l'exécution des CIs**, la **procédure** pour exécuter les composantes du projet ainsi qu'un schéma de votre architecture microservice.
+* Le dépôt devra être documenté de 4 READMEs :
+  * un pour les fondations du projet: contenant le résultat de la commande `terraform plan` ainsi qu'un schema de l'infrastructure qui va être déployé par Terraform.
+  * un pour la configuration Kubernetes: contenant les spécificités de votre implémentation et le résultat de la commande suivant au sein de votre namespace:
+    ```shell
+    kubectl get httproute,deploy,pod,svc,cm,secret,rs
+    ```
+  * un pour l'application microservice: contenant les informations sur l'application (répartition des fonctionnalités, schéma de données, interconnection). 
+  * un global à la racine du dépôt: contenant **au minimum** votre nom, des détails sur le **déroulé du projet** et ce qui a été implémenté ainsi que des **schémas de votre infrastructure et architecture globale**.
+
+> [!important]
+> Vos READMEs jouent le rôle de **rapport de projet**, ajoutez y toutes les informations possibles sur celui-ci (détails d'implémentation, difficultés rencontrées, point à amélioré (application, infrastructure) & schémas additionnel).
+
+## Fondation
+
+* Les fichiers `.tf` permettant la déclaration des éléments de fondations doivent être valides syntaxiquement.
+* Le `README.md` du dossier `foundation` doit contenir un schema descriptif des fondations avec les noms de vos ressources.
+* Le `README.md` du dossier `foundation` doit contenir le résultat de la commande `terraform plan`.
+
+## Kubernetes
+
+* Le dossier `kubernetes` doit contenir les manifestes `.yaml` permettant la déclaration de la configuration de votre environnement.
+* Vos manifestes doivent être déployés sans erreur sur le cluster de rendu.
+* Un schema descriptif des configuration doit être présent dans le `README.md` du dossier `kubernetes`.
 
 ### Docker
 
@@ -245,3 +326,6 @@ Vous rendrez votre code via un dépôt GitHub, auquel vous m’aurez ajouté en 
 
 * Décrire la structure de donnée utilisée dans le **README**.
 * Créez un script `python` pour charger dans la base de donnée `redis` des tweets et des utilisateurs par défaut. Ce script permettra d'avoir une base pour tester l'interface utilisateur.
+
+> [!tip]
+> Pour plus de simplicité, je vous recommande de séparer le projet en trois dossiers `foundation`, `kubernetes`, `application`
