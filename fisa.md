@@ -20,7 +20,9 @@ Le projet noté du module de Cloud computing évaluera compétences et bonnes pr
 
 <br/>
 
-Au cours de ce projet nous allons réaliser les différentes composantes microservices permettant de refaire le SaaS **X ( ancien Twitter )** ☝️
+Au cours de ce projet, nous allons concevoir et développer les différents microservices d’un nouveau réseau social en mode SaaS, inspiré de **X (anciennement Twitter)** ☝️
+
+L’objectif est de proposer une première version intégrant les fonctionnalités essentielles, comme la publication de messages et les interactions entre utilisateurs ainsi que l’architecture pour porter cette solution. Une architecture à la fois pensée pour déployer l'application au format d'un PoC mais aussi pour anticiper l’ajout de fonctionnalités plus complexes, telles que le stockage et le partage d’images par exemple.
 
 ## Déroulé du projet
 
@@ -63,6 +65,7 @@ En utilisant le provider Terraform de [Scaleway](https://registry.terraform.io/p
 * Un **registre** de conteneur.
 * Un cluster **Kubernetes**.
 * Une base de données de `development` et de `production`.
+* Un bucket S3 de `development` et de `production` pour le stockage et le partage d'image.
 * Une **entrée DNS** pour `<nom-de-votre-application>.polytech-dijon.kiowy.net` pour résoudre l'IP d'un des **LoadBalancers**.
 * Une **entrée DNS** pour `<nom-de-votre-application>-dev.polytech-dijon.kiowy.net` pour résoudre l'IP d'une des **LoadBalancers**.
 * Un **LoadBalancer** de `development` et un **LoadBalancer** de `production`.
@@ -90,6 +93,10 @@ graph LR
   k8s --> reg[registre de conteneur]
   k8s --> db2["Base de données
               (develop)"]
+  k8s --> s3["Bucket
+              (develop)"]
+  k8s --> s3["Bucket
+              (production)"]
 ```
 
 **Vous devez utiliser des variables** pour nommer les ressources dédiées à un environment selon les environments (*ex: for_each*).
