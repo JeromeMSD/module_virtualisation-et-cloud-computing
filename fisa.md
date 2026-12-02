@@ -84,10 +84,10 @@ graph LR
         (production)"] --> k8s
   lbB["LoadBalancer
         (development)"]  --> k8s
-  dns1(["DNS
-        calculatrice-dev.polytech-dijon.kiowy.net"]) --> lbB
-  dns2(["DNS
-        calculatrice.polytech-dijon.kiowy.net"]) --> lbA
+  dns1[("DNS
+        app-dev.polytech-dijon.kiowy.net")] --> lbB
+  dns2[("DNS
+        app.polytech-dijon.kiowy.net")] --> lbA
   k8s --> db["Base de données
               (production)"]
   k8s --> reg[registre de conteneur]
