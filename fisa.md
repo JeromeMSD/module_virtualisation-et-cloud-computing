@@ -84,19 +84,14 @@ graph LR
         (production)"] --> k8s
   lbB["LoadBalancer
         (development)"]  --> k8s
-  dns1("DNS
-        app-dev.polytech-dijon.kiowy.net") --> lbB
-  dns2("DNS
-        app.polytech-dijon.kiowy.net") --> lbA
+  dns1("DNS app-dev.polytech-dijon.kiowy.net") --> lbB
+  dns2("DNS app.polytech-dijon.kiowy.net") --> lbA
   k8s --> reg[registre de conteneur]
   k8s --> db[("Base de données
               (production)")]
   k8s --> db2[("Base de données
               (develop)")]
-  k8s --> s3["Bucket
-              (develop)"]
-  k8s --> s3["Bucket
-              (production)"]
+  k8s --> s3["Buckets"]
 ```
 
 **Vous devez utiliser des variables** pour nommer les ressources dédiées à un environment selon les environments (*ex: for_each*).
