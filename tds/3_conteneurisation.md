@@ -181,6 +181,10 @@ europe-west1-docker.pkg.dev/polytech-dijon/polytech-dijon/frontend-2026:nom1-nom
 > **C'est terminé !** 🚀
 >
 > Faites moi signe pour que l'on vérifie ensemble que l'image a bien été poussé sur le registre. 👋
+> Vous pouvez aussi vérifier la présence de l'image par vous-même via la commande:
+> ```shell
+> gcloud artifacts docker images list europe-west1-docker.pkg.dev/polytech-dijon/polytech-dijon/frontend-2026 --include-tags
+> ```
 
 ---
 
