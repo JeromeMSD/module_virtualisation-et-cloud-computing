@@ -161,11 +161,54 @@ Voici une petite liste de course des instances de ressource K8S que vous devez d
 
 ### Tester que ça fonctionne.
 
+Une fois les pods déployer (`kubectl apply -f`) utiliser la commande `kubectl port-forward` pour connecter les pour `8080` et `5000` de votre machine au pods frontend(`80`) et backend(`5000`) dans deux terminaux différents:
+
+
+**frontend**
+```sh
+kubectl port-forward <nom-pod-frontend> -p 8080:80
+```
+**backend**
+```sh
+kubectl port-forward <nom-pod-backend> -p 5000:5000
+```
 
 > [!note]
-> Cette section est terminer quand vous pouvez accéder au compteur via les port-forward et il doit fonctionner.
+> Cette section est terminer quand vous pouvez accéder au compteur via les port-forward et il doit fonctionner lorsqu'utiliser via l'adresse `http://localhost:8080`.
 
-## 
+### Rendre l'application publique.
+
+Une [Gateway](https://kubernetes.io/docs/concepts/services-networking/gateway/) a été mise en place dans le cluster, créer un nom de domaine de pour votre application en ajoutant l'objet `HTTPRoute` à votre namespace comme suit.
+
+```yaml
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: compteur-httproute
+spec:
+  parentRefs:
+  - name: default-gateway
+    namespace: gateway
+  hostnames:
+  - "compteur-<votrenom>.polytech-dijon.tech"
+  rules:
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /api
+    backendRefs:
+    - name: compteur-backend
+      port: 5000
+  - matches:
+    - path:
+        type: PathPrefix
+        value: /
+    backendRefs:
+    - name: compteur-frontend
+      port: 80
+```
+
+Une fois le fichier appliqué, faites moi signe 👋
 
 ---
 
