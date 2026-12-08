@@ -117,7 +117,7 @@ Conteneuriser le frontend and un conteneur serveur web simple. Dans un dossier `
 Via un navigateur, tester votre frontend conteneurisé 🚀
 
 > [!tip]
-> Des difficultés à y acceder ? vérifié que le conteneur en execution est bien associé à une port de votre machine. (cf. [Les commmandes Docker](https://docs.docker.com/get-started/docker_cheatsheet.pdf))
+> Des difficultés à y acceder ? vérifié que le conteneur en execution est bien associé à une port de votre machine. (cf. [Les commandes Docker](https://www.docker.com/resources/cli-cheat-sheet/))
 
 ---
 
