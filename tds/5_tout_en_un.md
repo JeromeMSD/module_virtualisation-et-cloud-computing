@@ -210,6 +210,17 @@ spec:
 
 Une fois le fichier appliqué, faites moi signe 👋
 
+```mermaid
+flowchart LR
+    A((Utilisateur)) --> B(HTTPRoute)
+    B -->|/| svcF("Service
+                    Frontend")
+    B -->|/api| svcB("Service
+                    Backend")
+    svcF --> E[[Pod Frontend]]
+    svcB --> F[[Pod Backend]]
+```
+
 ---
 
 ## [FACULTATIF] `docker-compose` - Accélerer le build et les tests en local 
