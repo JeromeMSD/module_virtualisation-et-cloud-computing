@@ -211,48 +211,14 @@ spec:
 Une fois le fichier appliqué, faites moi signe 👋
 
 ```mermaid
-
 flowchart LR
-    U["👤 Utilisateur"]
-    G["🌐 Gateway"]
-    HR{"HTTPRoute"}
-
-    F["Service Frontend"]
-    B["Service Backend"]
-
-    FP["Pod Frontend<br/>NGINX"]
-    BP["Pod Backend<br/>API"]
-
-    U -->|"Requête HTTP"| G
-    G --> HR
-
-    HR -->|"/"| F
-    HR -->|"/api"| B
-
-    F --> FP
-    B --> BP
-
-    subgraph K8S["Cluster Kubernetes"]
-        G
-        HR
-        F
-        B
-        FP
-        BP
-    end
-
-    classDef user fill:#334155,stroke:#64748b,color:#fff
-    classDef gateway fill:#1d4ed8,stroke:#60a5fa,color:#fff
-    classDef route fill:#7c3aed,stroke:#c4b5fd,color:#fff
-    classDef frontend fill:#047857,stroke:#6ee7b7,color:#fff
-    classDef backend fill:#b45309,stroke:#fcd34d,color:#fff
-
-    class U user
-    class G gateway
-    class HR route
-    class F,FP frontend
-    class B,BP backend
-
+    A((👤)) --> B(HTTPRoute)
+    B -->|/| svcF("Service
+                    Frontend")
+    B -->|/api| svcB("Service
+                    Backend")
+    svcF --> E[[Pod Frontend]]
+    svcB --> F[[Pod Backend]]
 ```
 
 ---
