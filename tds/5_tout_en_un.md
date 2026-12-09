@@ -190,7 +190,7 @@ spec:
   - name: default-gateway
     namespace: gateway
   hostnames:
-  - "compteur-<votrenom>.etu.polytech-dijon.dev"
+  - "compteur-<votrenom>.polytech-dijon.dev"
   rules:
   - matches:
     - path:
