@@ -221,17 +221,17 @@ Pour permettre de tester l'application, un service "Simulateur d'évènement" pe
 L'API principale de l'application présente deux endpoints:
 
 * `POST` &nbsp;: Envoyer un évènement pour triage. 
-  > [!tip]
-  > exemple d'évènement accepté par l'API
-  > ```json
-  > {
-  >   "sensor_id": "sensor-001",
-  >   "type": "temperature",
-  >   "value": 24.5,
-  >   "unit": "celsius",
-  >   "timestamp": "2026-12-13T15:30:00Z"
-  > }
-  >```
+> [!tip]
+> exemple d'évènement accepté par l'API
+> ```json
+> {
+>   "sensor_id": "sensor-001",
+>   "type": "temperature",
+>   "value": 24.5,
+>   "unit": "celsius",
+>   "timestamp": "2026-12-13T15:30:00Z"
+> }
+>```
 * `GET`  &emsp;: Récupérer les évènements et les alertes pour affichage.
 
 Pour vos tests, vous pouvez stocker les résultats dans une variable dictionnaire.
