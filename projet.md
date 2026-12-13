@@ -1,20 +1,6 @@
-> [!warning]
-> Outdated
-
-# [![ESIREM](https://esirem.u-bourgogne.fr/wp-content/uploads/2024/06/logo-polytech-ub-300x150-1.png)](https://esirem.u-bourgogne.fr/)
-# EXAMEN PRATIQUE - ILIA-SQR - Virtualisation & Cloud Computing
-
-> [!WARNING]
-> Ce projet est à rendre au plus tard le `3 Fevrier 2026 à 23h59`.
-
-Sommaire
----
-
-* [Sujet du projet](#sujet-du-projet)
-* [Fondation](#fondation)
-* [Environnement](#environnement-logiciel)
-* [Application](#application)
-* [Exigences projet](/docs/exigences-projet.md)
+[![uB](https://upload.wikimedia.org/wikipedia/fr/c/cc/Logo_EPE_Universit%C3%A9_Bourgogne_Europe.svg)](https://u-bourgogne.fr/) | Polytech Dijon - 4A  <br/> Cloud computing <br/><br/> **[ EXAMEN PRATIQUE ]** | [![ESIREM](https://polytech.ube.fr/wp-content/uploads/2023/02/Logo_Reseau_Polytech.svg_-300x191.png)](https://esirem.u-bourgogne.fr/)
+:--- | :---: | ---:
+|| **À rendre au plus tard le `31 Janvier 2027 à 23h59`** ||
 
 ---
 
@@ -22,11 +8,26 @@ Le projet noté du module de Virtualisation & Cloud computing évaluera compéte
 
 ---
 
+
+Sommaire
+---
+
+* [Sujet du projet](#sujet-du-projet)
+* [Environnement](#environnement-logiciel)
+* [Application](#application)
+* [Exigences projet](/docs/exigences-projet.md)
+* [Autres documentations](/docs)
+
+---
+
 # Sujet du projet
 
-Vous allez réaliser une **Calculatrice Cloud Native**.
+Vous allez réaliser un **gestionnaire d'IoTs**.
 
-De la déclaration des ressources d'infrastructure, à l'implémentation des composants logiciels de l'application tout en passant par la configuration de l'environnement.
+De la déclaration des ressources Kubernetes, à l'implémentation des composants logiciels de l'application tout en passant par la configuration de l'environnement.
+
+> [!note]
+> Le projet se réalise en binôme ou en monôme.
 
 ## Déroulé du projet
 
@@ -38,114 +39,56 @@ pour déployer sans oublier la conception de l'application.
 
 Pour marcher sur les traces du Cloud Natif, nous allons mettre en place de bonnes pratiques dès le départ :
 
-* **L'infrastructure de base** sera définie en code (IaC) via `Terraform`.
+* L'architecture de l'application sera en **Microservices** et ces derniers seront conteneurisés.
 * **La configuration et l'architecture de déploiment** sera faite via `Kubernetes`.
-* **L'application** sera architecturée d'un point de vue logique comme une grappe de microservices:
 
-  ```mermaid
-  graph TB;
-      A(Utilisateur) --> B[Frontend]
-      B -->|"Envoi du calcul
-              ou
-              Demande d'un résultat"| C[API]
-      C -->|Transmission du calcul à faire | E[\RabbitMQ/]
-      -.->
-      F(["Consumer
-          ( calcul )"]) -->|Récupèration d'un calcul| E
-      F -->|Stockage du résultat| D
-      C <-->|Accès aux résultats| D[(Redis)]
-  ```
+Votre **Event Manager IoT (EMIoT)** sera architecturé comme suit:
+
+```mermaid 
+flowchart LR
+    user((👤)) -->  UI["Dashboard Web"]
+    SIM["Simulateur IoT"] -->|"POST /events"| API
+    UI -->|"GET /measurements"| API
+
+    API -->|"Publie sensor.raw"| rabbitMQ([RabbitMQ])
+    API --> DB([PostgreSQL])
+    TRI["Microservice de Triage"] --> |"Comsomme sensor_raw.*"| rabbitMQ
+
+    TRI -->|"Publie dans les topics 
+              - temperature.*
+              - humidity.* 
+              - air_quality.*"| rabbitMQ
+
+    T["Temperature Service"] --> |"Comsomme temperature.*"| rabbitMQ
+    H["Humidity Service"] --> |"Comsomme humidity.*"| rabbitMQ
+    A["Air Quality Service"] --> |"Comsomme air_quality.*"| rabbitMQ
+
+    T --> DB[("MongoDB")]
+    H --> DB
+    A --> DB
+```
 
 ### Faire place nette
 
-Utilisez votre dépôt utilisé en TD.
-Déplacez votre travail de TD ( fichiers, dossiers et `README.md` ) dans un dossier du même nom à la racine du dépôt.
 
-Créez un nouveau `README.md` à la racine du projet qui servira de rapport pour le projet (pour l’instant vous pouvez y saisir les membres du groupe).
+Vous allez utiliser le dépôt de TD. ( vous pouvez le renommer si besoin )
+1. Déplacez votre travail de TD ( fichiers, dossiers et README.md ) dans un dossier du même nom à la racine du dépôt.
+2. Créez un nouveau README.md à la racine du projet qui servira de rapport pour le projet (pour l’instant vous pouvez y saisir les membres du groupe).
+    > Vous viendrez l’agrémenter avec le déroulé du projet, les technologies utilisées, des partis pris, difficultés rencontrées & spécificités de votre réseau social.
 
-Créez les dossiers `foundation`, `kubernetes` et `application`, qui serviront à stocker respectivement, les fichiers **Terraform**, **Kubernetes** et **les fichiers de l'application** à déployer.
+3. Vous organiserez votre dépôt GitHub avec deux dossiers à la racine du projet à côté du README principal:
+    * un pour l'environment `kubernetes` qui va déployé votre application.
+    * un pour l'`application` content des dossiers pour les différents microservices.
+    > Chacun de ces dossiers contiendra un `README.md` dédié.
 
-> Chacun de ces dossiers contiendra un `README.md` dédié.
+> [!important]
+> Le fichier `application/README.md` contiendra également les commandes nécéssaires pour contruire les images de conteneur du projet ainsi que celles pour en pousser une version dans **Google Artifact Registry**.
 
-Dans le dossier `application`, vous organiserez le contenu en trois dossiers:
-
-* un pour le `frontend` pour le code de l'interface utilisateur.
-* un pour le `backend`, pour le code de votre API.
-* un pour le `consumer`, pour le code de votre consommateur de message.
-
-Le fichier `application/README.md` contiendra également les commandes nécéssaires pour contruire les images de conteneur du projet ainsi que celles pour en pousser une version dans **Google Artifact Registry**.
+4. Dans le cluster Kubernetes, supprimez le namespace que vous aviez créer en TD et créer en un nouveau au format `nombinôme1-nombinôme2` et configurer le en namespace par défault (cf. [Intro du TD Kubernetes](./tds/4_kubernetes.md))
 
 ## C'est parti ! 🚀 À partir d'ici, chaque section peut être réalisée indépendement.
 
 ---
-## Fondation
-
-[![terraform](https://img.shields.io/badge/terraform-%235835CC.svg?style=for-the-badge&logo=terraform&logoColor=white)](https://developer.hashicorp.com/terraform/docs)
-[![scaleway](https://img.shields.io/badge/scaleway-663399?style=for-the-badge&logo=scaleway&logoColor=white)](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs)
-
-Qui dit "projet" dit aussi "contraintes supplémentaires" ! Nous voulons une calculatrice qui soit hébergée en France **et** par un fournisseur français. 🐓
-
-```hcl
-terraform {
-  required_providers {
-    scaleway = {
-      source = "scaleway/scaleway"
-    }
-  }
-  required_version = ">= 0.13"
-}
-```
-
-En utilisant le provider Terraform de [Scaleway](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs), fournisseur de Cloud français, décrivez l'infrastructure as code:
-
-* Un **registre** de conteneur.
-* Un cluster **Kubernetes**.
-* Une base de données de `development` et de `production`.
-* Une **entrée DNS** pour `calculatrice-<nombinome1>-<nombinome2>.polytech-dijon.kiowy.net` pour résoudre l'IP d'un des **LoadBalancers**.
-* Une **entrée DNS** pour `calculatrice-dev-<nombinome1>-<nombinome2>.polytech-dijon.kiowy.net` pour résoudre l'IP d'une des **LoadBalancers**.
-* Un **LoadBalancer** de `development` et un **LoadBalancer** de `production`.
-
-> Stocker les fichiers dans le dossier `foundation`
-
-```mermaid
-graph LR
-  subgraph k8s ["Cluster Kubernetes"]
-    direction TB
-    node1
-    node2
-    node3
-  end
-  lbA["LoadBalancer
-        (production)"] --> k8s
-  lbB["LoadBalancer
-        (development)"]  --> k8s
-  dns1(["DNS
-        calculatrice-dev.polytech-dijon.kiowy.net"]) --> lbB
-  dns2(["DNS
-        calculatrice.polytech-dijon.kiowy.net"]) --> lbA
-  k8s --> db["Base de données
-              (production)"]
-  k8s --> reg[registre de conteneur]
-  k8s --> db2["Base de données
-              (develop)"]
-```
-
-**Vous devez utiliser des variables** pour nommer les ressources dédiées à un environment selon les environments.
-
-> [!TIP]
-> Ce qui veut dire que les fichiers ne contiendrons qu'une instance de chaque type de ressource
-> (une pour le registre, une pour le cluster, une pour **les** bases de données, une pour **les** entrées DNS et une pour **les** LoadBalancers).
-
-Cette section est terminée si les commandes `terraform fmt`, `terraform validate` et `terraform plan` s'exécutent sans erreur dans le dossier `foundation`.
-
-> [!important]
-> Le résultat du `terraform plan` est à ajouter au README.md de ce même dossier.
-
-> [!caution]
-> L'API Terraform de Scaleway ne nécéssite pas d'authentification pour réaliser les commandes `terraform fmt`, `terraform validate` et `terraform plan`. Vous pouvez donc réaliser des commandes sans être connecté. **Vous n'avez pas besoin de vous créer un compte chez Scaleway pour réaliser cette section.**
-
-> [!NOTE]
-> [Documentation Terraform](https://developer.hashicorp.com/terraform/docs) **-** [Documentation Scaleway Terraform](https://registry.terraform.io/providers/scaleway/scaleway/latest/docs) **-** [Documentation Scaleway](https://www.scaleway.com/en/docs/)
 
 ## Environnement logiciel
 
@@ -153,9 +96,9 @@ Cette section est terminée si les commandes `terraform fmt`, `terraform validat
 
 Utilisez Kubernetes pour déployer votre application au sein d'un namespace `nombinome1-nombinome2`.
 
-1. Pour chaque *microservice*, déclarez un [ReplicaSet](https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/) et un [Service](https://kubernetes.io/fr/docs/concepts/services-networking/service/) pour exposer le conteneur de ce dernier.
-2. Passer en variable environnement les variables permettant la connexion entre les services qui doivent l'être.
-3. Veillez à avoir dans vos [ReplicaSet](https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/) les paramêtres suivants au niveau du conteneur.
+1. Pour chaque *microservice*, déclarez un [Deploiement](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/) et un [Service](https://kubernetes.io/fr/docs/concepts/services-networking/service/) pour exposer le conteneur de ce dernier.
+2. Passer en variable environnement les variables permettant la connexion entre les services qui doivent l'être ainsi que les seuil maximum et minimum pour vos valeurs d'évènements.
+3. Veillez à avoir dans vos[Deploiement](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/) les paramêtres suivants au niveau du conteneur.
     ```yaml
     # ...
     resources:
@@ -163,72 +106,105 @@ Utilisez Kubernetes pour déployer votre application au sein d'un namespace `nom
         cpu: "4m"
         memory: "32Mi"
     ```
-4. Exposer le service frontend et le backend via une règle [Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/) pour le nom de domaine défini dans la section [Fondation](#fondation).
+4. Exposer le service frontend et l'API principale via une règle [HttpRoute](https://kubernetes.io/docs/concepts/services-networking/gateway/#api-kind-httproute) pour le FQDN de votre application. (exemple: `emiot-binome1-binome2.polytech-dijon.dev`)
 
 > [!caution]
-> **Vous n'avez pas besion de déployer d'Ingress Controller !** Il est déjà présent au sein du cluster.
+> **Vous n'avez pas besion de déployer Gateway !** Elle est déjà présente au sein du cluster.
 >
-> Créer uniquement un objet de `kind: Ingress` pour lequel l'attribut `ingressClassName` vaut `nginx`.
+> Créer uniquement un objet de `kind: HTTPRoute` pour votre FQDN en utilisant en `parentRef`:
+> ```yaml
+> spec:
+>   parentRefs:
+>   - name: default-gateway
+>     namespace: gateway
+> ```
+> Il y a un exemple de `HTTPRoute` à la fin du [TD5 - Kubernetes - Déploiement d'une application](./tds/5_tout_en_un.md)
 
 Une fois la configuration déployée, accéder à votre nom de domaine via un navigateur doit vous permettre d'utiliser la calculatrice.
 
 **Schema récapitulatif**
 
 ```mermaid
- graph LR
+graph LR
     subgraph "Kubernetes"
     subgraph "Namespace du binôme"
-    subgraph "front-replicaset"
+
+    subgraph "front (Deployment)"
       pod-front
     end
-    subgraph "api-replicaset"
+    subgraph "event-simulator (CronJob)"
+      pod-event-simulator
+    end
+    subgraph "api (Deployment)"
       pod-api
     end
-    subgraph "redis-replicaset"
-      pod-redis[("Redis
-                  pod")]
+    subgraph "triage (Deployment)"
+      pod-triage
     end
-    subgraph "rabbitmq-replicaset"
-      pod-rabbitmq[\" RabbitMQ
-                      pod"/]
+    subgraph "temperature (Deployment)"
+      pod-temperature
     end
-    subgraph "consumer-replicaset"
-      pod-consumer
+    subgraph "humidity (Deployment)"
+      pod-humidity
     end
-    svc-api([svc-api]) --> pod-api
-    svc-redis([svc-redis]) --> pod-redis
-    svc-rabbitmq([svc-rabbitmq]) --> pod-rabbitmq
-    pod-consumer -.-> svc-rabbitmq
-    pod-consumer -.-> svc-redis
-    pod-api -.-> svc-redis
-    pod-api -.-> svc-rabbitmq
-    ing -->|"${VOTRE_URL}/api"| svc-api
-    ing(Ingress NGINX rules) -->|"${VOTRE_URL}/"| svc-front
+    subgraph "air-quality (Deployment)"
+      pod-air-quality
+    end
+    subgraph "rabbitmq (Deployment)"
+      pod-rabbitmq[("RabbitMQ pod")]
+    end
+    subgraph "mongodb (Deployment)"
+      pod-mongodb[("MongoDB pod")]
+    end
+
     svc-front([svc-front]) --> pod-front
+    svc-api([svc-api]) --> pod-api
+    svc-rabbitmq([svc-rabbitmq]) --> pod-rabbitmq
+    svc-mongodb([svc-mongodb]) --> pod-mongodb
+
+    pod-event-simulator -.-> svc-api
+    pod-api -.-> svc-rabbitmq
+    pod-api -.-> svc-mongodb
+
+    pod-triage -.-> svc-rabbitmq
+
+    pod-temperature -.-> svc-rabbitmq
+    pod-temperature -.-> svc-mongodb
+
+    pod-humidity -.-> svc-rabbitmq
+    pod-humidity -.-> svc-mongodb
+
+    pod-air-quality -.-> svc-rabbitmq
+    pod-air-quality -.-> svc-mongodb
+
+    ing(HTTPRoute) -->|"${VOTRE_URL}/api"| svc-api
+    ing -->|"${VOTRE_URL}/"| svc-front
+
     end
     end
+    user((👤)) --> ing
 ```
 
-**Les liens en pointillés ne sont pas à décrire de façon explicite dans la configuration Kubernetes, mais seront à coder dans les applications.**
+**Les liens en pointillés ne sont pas à décrire de façon explicite dans la configuration Kubernetes, mais seront à coder dans les microservices de votre application.**
 
-Cette section est terminée si vous accédez à votre application en utilisant l'URL `calculatrice-<nombinome1>-<nombinome2>.polytech-dijon.kiowy.net` dans votre navigateur.
+Cette section est terminée si vous accédez à votre application en utilisant l'URL `<nom-de-votre-application>.polytech-dijon.dev` dans votre navigateur.
 
 > [!NOTE]
 > Documentations pour la section:
 > [Kubernetes](https://kubernetes.io/docs/home/)
 > **-** [K8S Pod](https://kubernetes.io/docs/concepts/workloads/pods/)
 > **-**  [K8S Service](https://kubernetes.io/fr/docs/concepts/services-networking/service/)
-> **-**  [K8S ReplicaSet](https://kubernetes.io/docs/concepts/workloads/controllers/replicaset/)
 > **-**  [K8S Deployment](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)
+> **-**  [K8S CronJob](https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/)
 > **-**  [K8S Namespace](https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/)
-> **-** [K8S Ingress](https://kubernetes.io/docs/concepts/services-networking/ingress/)
+> **-** [K8S HTTPRoute](https://kubernetes.io/docs/concepts/services-networking/gateway/#api-kind-httproute)
 > **-**  [kubectl Cheat Sheet](https://kubernetes.io/fr/docs/reference/kubectl/cheatsheet/)
 
 ## Application
 
-Concevoir une API simple.
+Concevoir un ensemble de microservices.
 
-La calculatrice doit permettre les **additions**, les **soustractions**, les **multiplications** et les **divisions**.
+L'application permet de recevoir des évènements et afficher un dashboard sur ceux-ci.
 
 Pour demander ces calculs :
 
@@ -248,52 +224,38 @@ Utilisez `curl` pour demander des calculs et récupérer le résultat. [Rappel H
 curl -X POST/GET -h localhost:PORT -d "tuple={}"
 ```
 
-### Externaliser la donnée ( car l'API peut tomber 😱 )
+### Historisation des évènements
 
 Et que ce soit par contrainte produit ou *par goût de la chose bien faite* :
 on va éviter de perdre toutes les demandes de calcul en cours pour un calcul impossible !
 
-Utilisons [Redis](https://redis.io/docs/about/) comme Redis externe à l'API pour la gestion des résultats.
+Utilisons [MongoDB](https://www.mongodb.com/docs/get-started/) comme conteneur externe à l'API pour l'historisation des évènements.
 
-#### Redis
+#### MongoDB
 
-Utilisez Redis comme serveur de données, c’est un système de stockage **clé/valeur** qui utilise le port **6379** pour communiquer. Vous pouvez le lancer dans un conteneur via la commande suivante :
+MongoDB est un système de gestion de base de données NoSQL qui stocke les informations sous forme de documents proches du format JSON (techniquement en BSON), plutôt que dans des tables relationnelles comme PostgreSQL ou MySQL.
 
-```bash
-# À exécuter dans un autre terminal.
-docker run -p 6379:6379 --name myredis --rm redis
-```
-
-Oui, on pourrait utiliser `-d` pour lancer le conteneur en mode `detached` mais dans un terminal on peut voir les logs, pratique pour débuguer ! 🧐
-
-> [!tip]
-> Utilisez [redis-cli](https://redis.io/docs/ui/cli/) pour accéder à `redis` via les commandes `set`, `get`, `keys`.
+Contrairement aux bases SQL traditionnelles, MongoDB utilise des collections contenant des documents, dont la structure peut être flexible.
 
 #### Mise en place de la connexion Redis dans l'API
 
-Connectons maintenant l’API à la Redis
-Documentation 👉 [python et redis](https://pypi.org/project/redis/)
+Connectons maintenant l’API à une base MongoDB
+Documentation 👉 [python et MongoDB](https://www.w3schools.com/python/python_mongodb_getstarted.asp)
 
 ```python
-import redis
-r = redis.Redis(host='localhost', port=6379, db=0)
-
-# Ajout de variable
-r.set('foo', 'bar')                 # Retourne True si réussite
-
-# Lecture de 
-r.get('foo')                        # Retourne la value de foo
+import pymongo
+myclient = pymongo.MongoClient("mongodb://localhost:27017/")
+mydb = myclient["mydatabase"]
 ```
 
-Remplacer le système de stockage des opérations et des résultats (précédemment en variable) par un stockage via **Redis**
+> [!tip]
+> Utilisez `curl` pour tester l'envoie d'évènement des calculs et récupérer le résultat en base via `mongosh`.
 
-> Utilisez `curl` pour demander des calculs et récupérer le résultat.
-
-### Gérer les calculs avec des files d'attente
+### Gérer les évènements
 
 [![LapinMQ](https://img.shields.io/badge/rabbitmq-%23FF6600.svg?&style=for-the-badge&logo=rabbitmq&logoColor=white)](https://rabbitmq.com/)
 
-Via un nouveau conteneur, démarrez [**RabbitMQ**](https://rabbitmq.com/) qui servira de serveur de files.
+Via un nouveau conteneur, démarrez [**RabbitMQ**](https://rabbitmq.com/) qui servira de serveur de files d'attente.
 
 ```bash
 docker run -it --rm --name rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:3.12-management
@@ -301,46 +263,92 @@ docker run -it --rm --name rabbitmq -p 5672:5672 -p 15672:15672 rabbitmq:3.12-ma
 
 > [!tip]
 > Si vous n'avez pas eu l'occasion d'essayer lors du TD sur la conteneurisation, tester RabbitMQ avec le tutoriel suivant ! 👉 [ RabbitMQ Hello World ](https://rabbitmq.com/tutorials/tutorial-one-python.html)
+>
+> **Il y a même un tutoriel sur la gestion de topics pour séparer les évènements [RabbitMQ tutorial - Topics](https://www.rabbitmq.com/tutorials/tutorial-five-python), c'est fou ! 😉**
 
-Comment la file d'attente doit être ajoutée à l'API: chaque fois que l'API reçoit le calcul à effectuer, elle crée un message avec opérateur et opérandes et le place dans la queue.
-**Un autre programme est donc à développer**, il sera chargé de consommer les messages. Pour chaque message, il réalisera le calcul et le stokera le resultat dans le redis.
+Comment la file d'attente doit être ajoutée à l'API: chaque fois que l'API reçoit nouvel évènement, elle crée un message JSON possiblement sous le format suivant et l'envoie au topic de `sensor_raw`, qui sert de file d'attente pour tous les évènements.
 
-### Implémenter une interface utilisateur (Frontend)
+```json
+{
+  "sensor_id": "sensor-001",
+  "type": "temperature",
+  "value": 24.5,
+  "unit": "celsius",
+  "timestamp": "2026-12-13T15:30:00Z"
+}
+```
+
+**D'autres programmes sont donc à développer**, ils seront chargés de consommer les messages. Pour chaque message, un des consommateur devra le traité (ajouter l'identifiant de l'évènement, si la valeur est anormale) et le sauvegarder proprement en base.
+
+### Simulateur d'évènement
+
+Implémenter un code python qui génère aléatoirement un évènement au format suivant: 
+
+```json
+{
+  "sensor_id": "sensor-001",
+  "type": "temperature",
+  "value": 24.5,
+  "unit": "celsius",
+  "timestamp": "2026-12-13T15:30:00Z"
+}
+```
+
+ou `type` peut-être `temperature`, `humidity` ou `air_quality`.
+
+### Implémenter le dashboard (Frontend)
 
 Ça vous dit un peu de design et d’implémentation d’interface ?
 
 **Une seule consigne :**
-Créer un frontend qui permet à l’utilisateur de saisir et d’envoyer des demandes de calcul à l’API ou de récupérer des résultats.
+Créer un frontend qui permet à l’utilisateur de voir l'historique des derniers évènements par catégorie (temperature, humidité, qualité de l'air) ainsi que la liste des valeurs anormales reçues.
 
 ### Dockerization
 
 [![docker](https://img.shields.io/badge/DOCKER-blue?style=for-the-badge&logo=docker&logoColor=white)](https://docs.docker.com/)
 
-Conteneurisez les microservices `backend`, `frontend` et `consumer`.
+Conteneurisez les microservices `frontend`,`temperature`, `API`, `event_simulator`, `triage`, `temperature`, `humidity` et `air_quality`.
 
-### Exemple de fonctionnement pour demander la réalisation une addition
+### Exemple de fonctionnement pour envoyer un évènement à EMIoT
 
 ```mermaid
 graph LR
-    user([Utilisateur]) -->|saisit une addition| F[Frontend]
-    F -->|"HTTP POST /api/addition"| B[Backend]
-    B -->|"{id, calcul à faire}"| Q[\ RabbitMQ /]
-    B -.->|HTTP 200 OK| F
-    C[Consumer] -->|"récupére le dernier message"| Q[\ RabbitMQ /]
-    C -->|"redis.set(id, resultat du calcul)"| R[(Redis DB)]
+    S([Simulateur IoT]) -.->|"Génère une mesure et envoi HTTP POST /api/events"| B["Réception et validation"]
+    B -->|"{sensor_id, type, value, timestamp}"| Q[("RabbitMQ :
+      sensor.raw")]
+    B -.->|"HTTP 202 Accepted"| S
+    T[Triage Service] -.-> |"Consomme le message"| Q
 ```
 
-### Exemple de fonctionnement pour demander un résultat
+### Exemple de récuperation d'évènement par l'UI
 
 ```mermaid
 graph LR
-    user([Utilisateur]) -->|saisit id du calcul à récupérer| F[Frontend]
-    F -->|"HTTP GET /api/result/{id}"| B[Backend]
-    B -->|"redis.get(id)"| R[(Redis DB)]
-    R -.->|"résultat ou null"| B
-    B -.->|HTTP 200 + Résultat| F
-    B -.->|HTTP 404 Not Found| F
-    F -.->|Affiche le résultat ou l'erreur| user
+    user((👤)) -->|"Consulte le dashboard"| F[Frontend]
+    F -->|"HTTP GET /api/measurements"| A[API Service]
+    A -->|"find + sort timestamp"| DB[(MongoDB)]
+    DB -.->|"Liste des mesures"| A
+    A -.->|"HTTP 200 + JSON"| F
+    F -.->|"Actualise les graphiques et alertes"| user
+```
+
+
+### Exemple de fonctionnement pour le triage des évènements
+
+```mermaid
+graph LR
+   T[Triage Service] -.-> |Consomme sensor.raw|Q[("RabbitMQ")]
+    T -->|"Publie : temperature.*"| Q
+    T -->|"Publie : humidity.*"| Q
+    T -->|"Publie : air_quality.*"| Q
+
+    C1[Temperature Service] -.-> |"temperature.*"| Q 
+    C2[Humidity Service] -.-> |"humidity.*"| Q 
+     C3[Air Quality Service] -.-> |"air_quality.*"| Q 
+
+    C1 -->|"insert_one : température"| DB[(MongoDB)]
+    C2 -->|"insert_one : humidité"| DB
+    C3 -->|"insert_one : qualité de l'air"| DB
 ```
 
 > [!NOTE]
@@ -356,6 +364,3 @@ graph LR
 ---
 
 ### [Exigences pour le projet 👈](docs/exigences-projet.md)
-
-
-

@@ -5,6 +5,8 @@ Ce projet à rendre au plus tard le `31 Janvier 2027 à 23h59`.
 > [!WARNING]
 > À partir de cette date, aucune modification de votre dépôt ou de son code ne sera prise en compte.
 
+Le projet se réalise en binôme ou en monôme.
+
 ## GitHub
 
 Vous rendrez votre code via un dépôt GitHub, auquel vous m’aurez ajouté en tant que collaborateur.
