@@ -22,9 +22,9 @@ Sommaire
 
 # Sujet du projet
 
-Vous allez réaliser un **gestionnaire d'IoTs**.
+Vous allez réaliser un **gestionnaire d'IoTs** de la déclaration des ressources Kubernetes, à l'implémentation des composants logiciels de l'application tout en passant par la configuration de l'environnement.
 
-De la déclaration des ressources Kubernetes, à l'implémentation des composants logiciels de l'application tout en passant par la configuration de l'environnement.
+L'objectif de ce projet est de développer une application de supervision de capteurs IoT reposant sur une architecture de microservices événementielle (Event-Driven). L'application permettra de simuler la collecte de mesures de température, d'humidité et de qualité de l'air, de les analyser, de les historiser et de les visualiser à travers un tableau de bord web.
 
 > [!note]
 > Le projet se réalise en binôme ou en monôme.
@@ -34,12 +34,12 @@ De la déclaration des ressources Kubernetes, à l'implémentation des composant
 Ce projet va se dérouler comme la mise sur le marché d'une application.
 
 À l'image de l'équipe tech d'une startup, vous allez deployer une application pour la mettre à disposition d'utilisateurs.
-Vous passerez donc par la conception et le provisionnement d'une infratructre à la déclaration des fichiers de déploiement
-pour déployer sans oublier la conception de l'application.
+Vous passerez donc par la conception de l'application à la déclaration des fichiers de déploiement Kubernetes pour preparer un déploiement au plus grand nombre dans une infrastructure moderne.
 
 Pour marcher sur les traces du Cloud Natif, nous allons mettre en place de bonnes pratiques dès le départ :
 
 * L'architecture de l'application sera en **Microservices** et ces derniers seront conteneurisés.
+* L'application se basera sur le principe des architectures pilotées par les évènements (Event Driven Architecture).
 * **La configuration et l'architecture de déploiment** sera faite via `Kubernetes`.
 
 Votre **Event Manager IoT (EMIoT)** sera architecturé comme suit:
@@ -47,8 +47,8 @@ Votre **Event Manager IoT (EMIoT)** sera architecturé comme suit:
 ```mermaid 
 flowchart LR
     user((👤)) -->  UI["Dashboard Web"]
-    SIM["Simulateur IoT"] -->|"POST /events"| API
-    UI -->|"GET /measurements"| API
+    SIM["Simulateur IoT"] -->|"POST /api/events"| API
+    UI -->|"GET /api/measurements"| API
 
     API -->|"Publie sensor.raw"| rabbitMQ([RabbitMQ])
     API --> DB([PostgreSQL])
@@ -59,9 +59,9 @@ flowchart LR
               - humidity.* 
               - air_quality.*"| rabbitMQ
 
-    T["Temperature Service"] --> |"Comsomme temperature.*"| rabbitMQ
-    H["Humidity Service"] --> |"Comsomme humidity.*"| rabbitMQ
-    A["Air Quality Service"] --> |"Comsomme air_quality.*"| rabbitMQ
+    T["Service Temperature"] --> |"Comsomme temperature.*"| rabbitMQ
+    H["Service Humidité"] --> |"Comsomme humidity.*"| rabbitMQ
+    A["Service Qualité de l air"] --> |"Comsomme air_quality.*"| rabbitMQ
 
     T --> DB[("MongoDB")]
     H --> DB
@@ -72,14 +72,14 @@ flowchart LR
 
 
 Vous allez utiliser le dépôt de TD. ( vous pouvez le renommer si besoin )
-1. Déplacez votre travail de TD ( fichiers, dossiers et README.md ) dans un dossier du même nom à la racine du dépôt.
+1. Déplacez votre travail de TD ( fichiers, dossiers et README.md ) dans un dossier du même nom à la racine du dépôt. Ajouter également les fichiers de TD de votre binôme dans ce dossier.
 2. Créez un nouveau README.md à la racine du projet qui servira de rapport pour le projet (pour l’instant vous pouvez y saisir les membres du groupe).
     > Vous viendrez l’agrémenter avec le déroulé du projet, les technologies utilisées, des partis pris, difficultés rencontrées & spécificités de votre réseau social.
 
 3. Vous organiserez votre dépôt GitHub avec deux dossiers à la racine du projet à côté du README principal:
     * un pour l'environment `kubernetes` qui va déployé votre application.
     * un pour l'`application` content des dossiers pour les différents microservices.
-    > Chacun de ces dossiers contiendra un `README.md` dédié.
+    > Les dossiers `kubernetes` et `application` contiendra un `README.md` dédié.
 
 > [!important]
 > Le fichier `application/README.md` contiendra également les commandes nécéssaires pour contruire les images de conteneur du projet ainsi que celles pour en pousser une version dans **Google Artifact Registry**.
@@ -96,9 +96,9 @@ Vous allez utiliser le dépôt de TD. ( vous pouvez le renommer si besoin )
 
 Utilisez Kubernetes pour déployer votre application au sein d'un namespace `nombinome1-nombinome2`.
 
-1. Pour chaque *microservice*, déclarez un [Deploiement](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/) et un [Service](https://kubernetes.io/fr/docs/concepts/services-networking/service/) pour exposer le conteneur de ce dernier.
+1. Pour chaque *microservice*, déclarez un [Deploiement](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/) (et un [Service](https://kubernetes.io/fr/docs/concepts/services-networking/service/) pour exposer le conteneur de ce dernier si nécessaire).
 2. Passer en variable environnement les variables permettant la connexion entre les services qui doivent l'être ainsi que les seuil maximum et minimum pour vos valeurs d'évènements.
-3. Veillez à avoir dans vos[Deploiement](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/) les paramêtres suivants au niveau du conteneur.
+3. Veillez à avoir dans vos [Deploiement](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/) les paramêtres suivants au niveau du conteneur pour assure le bon scheduling de vos microservices.
     ```yaml
     # ...
     resources:
@@ -119,6 +119,8 @@ Utilisez Kubernetes pour déployer votre application au sein d'un namespace `nom
 >     namespace: gateway
 > ```
 > Il y a un exemple de `HTTPRoute` à la fin du [TD5 - Kubernetes - Déploiement d'une application](./tds/5_tout_en_un.md)
+
+5. Ajouter un [CronJob](https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/) pour executer le simulateur d'évènement toutes les 10 secondes.
 
 Une fois la configuration déployée, accéder à votre nom de domaine via un navigateur doit vous permettre d'utiliser la calculatrice.
 
@@ -204,12 +206,33 @@ Cette section est terminée si vous accédez à votre application en utilisant l
 
 Concevoir un ensemble de microservices.
 
-L'application permet de recevoir des évènements et afficher un dashboard sur ceux-ci.
+L'application s'articule en 5 microservices communiquant de manière asynchrone grâce à `RabbitMQ` :
 
-Pour demander ces calculs :
+- **Service API** : reçoit les mesures envoyées par les capteurs simulés via une API REST, les publie dans RabbitMQ et permet au frontend de consulter les données historisées.
+- **Service Triage** : consomme les événements reçus par RabbitMQ, identifie leur type (température, humidité ou qualité de l'air) et les republie vers les files appropriées grâce au routage par topics.
+- **Service Temperature** : traite les mesures de température, détecte les valeurs anormales selon des seuils configurables et enregistre les résultats.
+- **Service Humidité** : assure les mêmes fonctionnalités pour les mesures d'humidité.
+- **Service Qualité de l Air** : analyse les mesures de qualité de l'air, identifie les éventuelles anomalies et historise les données.
 
-* `POST` &nbsp;: Envoyer un tuple pour demander un calcul. *( Renvoie l'`id` de l'opération )*
-* `GET`  &emsp;: Récupérer un résultat à partir un `id`. *( Renvoie le résultat du calcul )*
+Les trois microservices de traitement utilisent des variables d'environnement pour définir leurs seuils de détection d'anomalies. L'ensemble des mesures est conservé dans une base de données `MongoDB`.
+
+Pour permettre de tester l'application, un service "Simulateur d'évènement" permettra de générer automatiquement des mesures. Un frontend web proposera un tableau de bord affichant les dernières valeurs, leur évolution dans le temps et les anomalies détectées.
+
+L'API principale de l'application présente deux endpoints:
+
+* `POST` &nbsp;: Envoyer un évènement pour triage. 
+  > [!tip]
+  > exemple d'évènement accepté par l'API
+  > ```json
+  > {
+  >   "sensor_id": "sensor-001",
+  >   "type": "temperature",
+  >   "value": 24.5,
+  >   "unit": "celsius",
+  >   "timestamp": "2026-12-13T15:30:00Z"
+  > }
+  >```
+* `GET`  &emsp;: Récupérer les évènements et les alertes pour affichage.
 
 Pour vos tests, vous pouvez stocker les résultats dans une variable dictionnaire.
 
@@ -217,11 +240,11 @@ Pour vos tests, vous pouvez stocker les résultats dans une variable dictionnair
 > Bonne pratique : pour plus de clarté, utilisez un préfix pour vos routes api.
 > **exemple :**`/api/ma_route` ou `/v1/ma_route` pour le versionning des endpoints.
 
-Utilisez `curl` pour demander des calculs et récupérer le résultat. [Rappel HTTP/S et API](/docs/rappel-http.md)
+Utilisez `curl` pour envoyer ou lire les évènements. [Rappel HTTP/S et API](/docs/rappel-http.md)
 
 ```bash
 # Rappel
-curl -X POST/GET -h localhost:PORT -d "tuple={}"
+curl -X POST/GET -h localhost:PORT -d "event={}"
 ```
 
 ### Historisation des évènements
