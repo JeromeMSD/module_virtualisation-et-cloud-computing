@@ -1,6 +1,6 @@
 # Exigences pour le projet
 
-Ce projet à rendre au plus tard le `3 Fevrier 2026 à 23h59`.
+Ce projet à rendre au plus tard le `31 Janvier 2027 à 23h59`.
 
 > [!WARNING]
 > À partir de cette date, aucune modification de votre dépôt ou de son code ne sera prise en compte.
@@ -10,21 +10,18 @@ Ce projet à rendre au plus tard le `3 Fevrier 2026 à 23h59`.
 Vous rendrez votre code via un dépôt GitHub, auquel vous m’aurez ajouté en tant que collaborateur.
 
 * L’historique des changements sur le dépôt devra montrer la collaboration entre les membres du groupe ( changement de sources différentes sur les fichiers du projet ).
-* Le dépôt devra être documenté de 4 READMEs :
-  * un pour les fondations du projet.
-  * un pour la configuration Kubernetes.
-  * un pour l'application microservice.
-  * un global à la racine du dépôt.
-* Le README principal contiendra **au minimum** les noms des **membres du groupe**, des détails sur le **déroulé du projet** et ce qui a été implémenté ainsi que des **schémas de votre infrastructure et architecture globale**.
+* Le dépôt devra être documenté de 3 READMEs :
+  * un pour la configuration Kubernetes: contenant les spécificités de votre implémentation et le résultat de la commande suivant au sein de votre namespace:
+    ```shell
+    kubectl get httproute,deploy,pod,svc,cm,secret,rs
+    ```
+  * un pour l'application microservice: contenant les informations sur l'application (répartition des fonctionnalités, schéma de données, interconnection). 
+  * un global à la racine du dépôt: contenant **au minimum** les noms des **membres du groupe**, des détails sur le **déroulé du projet** et ce qui a été implémenté ainsi que des **schémas de votre infrastructure et architecture globale**.
+
+Vous rendrez votre code via un dépôt GitHub, auquel vous m’aurez ajouté en tant que collaborateur.
 
 > [!important]
-> Vos READMEs jouent le rôle de **rapport de projet**, ajoutez y toutes les informations possibles sur celui-ci.
-
-## Fondation
-
-* Les fichiers `.tf` permettant la déclaration des éléments de fondations doivent être valides syntaxiquement.
-* Le `README.md` du dossier `foundation` doit contenir un schema descriptif des fondations avec les noms de vos ressources.
-* Le `README.md` du dossier `foundation` doit contenir le résultat de la commande `terraform plan`.
+> Vos READMEs jouent le rôle de **rapport de projet**, ajoutez y toutes les informations possibles sur celui-ci (détails d'implémentation, difficultés rencontrées, point à amélioré (application, infrastructure) & schémas additionnel).
 
 ## Kubernetes
 
@@ -36,24 +33,22 @@ Vous rendrez votre code via un dépôt GitHub, auquel vous m’aurez ajouté en 
 
 ### Docker
 
-* Avoir un Dockerfile pour construire l'API (`backend`).
-* Avoir un Dockerfile pour construire le `frontend` si vous utilisez `Node`, `React` ou `VueJs`.
-* Avoir un Dockerfile pour construire le conteneur du consommateur de message.
+* Avoir dossier pour chacun des microservices de l'application.
+* Dans chacun de ces dossier, avoir un Dockerfile pour construire l'image du microservice.
 
 > [!TIP]
-> Si vous utilisez du `HTML/CSS/JS` utilisez un Dockerfile `nginx`.
+> Si vous utilisez du `HTML/CSS/JS` pour le frontend utilisez un Dockerfile `nginx`.
 
-### Redis
+### Stockage
 
-* Décrire dans le **README de l'application** la structure de donnée utilisée pour stocker les calculs.
+* Décrire dans le **README de l'application** les structures de données utilisées.
 
 ### Interface utilisateur
 
-* L'interface utilisateur doit permettre de demander la réalisation d'un calcul.
-* L'interface utilisateur doit permettre de récupérer le résultat d'un calcul.
+* L'interface utilisateur doit permettre de réaliser toutes les actions énoncées dans le sujet.
 
-### API backend
+### APIs 
 
-* L'API doit permettre d'effectuer les quatre opérations de base.
-* L'API doit permettre d'effectuer le stockage et la récupération des calculs dans `redis`.
-* L'API doit permettre d'effectuer la mise en file d'attente des demandes de calcul.
+* Les microservices de type API (hors frontend) devront être des [API REST](https://www.redhat.com/fr/topics/api/what-is-a-rest-api).
+* Les endpoints disponible sur chacunes des APIs devra l'être via un ou plusieurs fichiers swagger (voir [Swagger Editor](https://editor.swagger.io/)).
+* Les microservices doivent pouvoir fonctionner au sein de l'environment Kubernetes.
