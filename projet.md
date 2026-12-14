@@ -250,7 +250,7 @@ curl -X POST/GET -h localhost:PORT -d "event={}"
 ### Historisation des évènements
 
 Et que ce soit par contrainte produit ou *par goût de la chose bien faite* :
-on va éviter de perdre toutes les demandes de calcul en cours pour un calcul impossible !
+on va chercher à stocker les évènements pour pouvoir suivre l'évolution de nos métriques ! (et oui, une température, c'est une métrique sauf que le système c'est notre environment)
 
 Utilisons [MongoDB](https://www.mongodb.com/docs/get-started/) comme conteneur externe à l'API pour l'historisation des évènements.
 
