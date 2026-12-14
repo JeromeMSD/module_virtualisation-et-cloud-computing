@@ -122,7 +122,7 @@ Utilisez Kubernetes pour déployer votre application au sein d'un namespace `nom
 
 5. Ajouter un [CronJob](https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/) pour executer le simulateur d'évènement toutes les 10 secondes.
 
-Une fois la configuration déployée, accéder à votre nom de domaine via un navigateur doit vous permettre d'utiliser la calculatrice.
+Une fois la configuration déployée, accéder à votre nom de domaine via un navigateur doit vous permettre d'accéder au Dashboard de EMIoT.
 
 **Schema récapitulatif**
 
