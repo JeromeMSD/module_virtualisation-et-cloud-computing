@@ -120,7 +120,7 @@ Utilisez Kubernetes pour déployer votre application au sein d'un namespace `nom
 > ```
 > Il y a un exemple de `HTTPRoute` à la fin du [TD5 - Kubernetes - Déploiement d'une application](./tds/5_tout_en_un.md)
 
-5. Ajouter un [CronJob](https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/) pour executer le simulateur d'évènement toutes les 10 secondes.
+5. Ajouter un [CronJob](https://kubernetes.io/docs/concepts/workloads/controllers/cron-jobs/) pour executer le simulateur d'évènement toutes les minutes.
 
 Une fois la configuration déployée, accéder à votre nom de domaine via un navigateur doit vous permettre d'accéder au Dashboard de EMIoT.
 
